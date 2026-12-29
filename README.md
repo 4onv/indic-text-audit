@@ -1,0 +1,221 @@
+# indic-text-audit
+
+![indic-text-audit](assets/readme-banner.png)
+
+Offline audit/QA for Indic text corpora — Malayalam, Hindi/Devanagari, Bengali,
+Tamil, Telugu, Kannada, Gujarati, Gurmukhi and Odia.
+
+Text copied from PDFs, CMSs and phones mixes **visually identical encodings**:
+Malayalam legacy chillu (`consonant + virama + ZWJ`) vs atomic chillu
+(U+0D7A–U+0D7F), two-part vowel signs stored decomposed, precomposed vs
+decomposed nukta letters, anusvara vs explicit nasal+virama, stray
+ZWJ/ZWNJ/ZWSP/BOM/bidi controls, and non-NFC text. Each variant renders the
+same and matches differently, so search misses, dedupe keeps duplicates,
+sorting scatters, and ML datasets learn two spellings of every word.
+
+`indic-text-audit` audits a corpus, reports findings with rule IDs and
+codepoint dumps, finds **duplicate clusters that only differ by encoding**,
+emits **canonical search keys** for indexing, writes **offset-preserving
+fixes**, and **gates CI** with exit codes and expiring baseline suppressions.
+Zero runtime dependencies, fully offline, deterministic.
+
+## Why not just NFC / an existing normalizer?
+
+- NFC does not touch legacy chillu, and does **not** compose two-part vowel
+  signs in Devanagari, Gujarati, Gurmukhi, Telugu or Kannada (those composed
+  signs have no canonical decomposition) — verified in the test suite.
+- [libindic/normalizer](https://github.com/libindic/normalizer) and the
+  [Indic NLP Library](https://github.com/anoopkunchukuttan/indic_nlp_library)
+  are Python *transform* libraries: they rewrite text, but do not audit a
+  corpus, report per-rule findings with examples, cluster encoding
+  duplicates, emit search keys, or gate CI. OpenMed's IndicNormalizer is a
+  clinical-text preprocessing step with the same transform-only shape.
+- This tool is the QA layer around normalization: it tells you *what* is
+  inconsistent, *where*, and *which records collide*, and it never silently
+  changes meaning — policy choices (anusvara spelling, ZWNJ-after-virama)
+  are reported, not rewritten, unless you opt in. See
+  [docs/policy.md](docs/policy.md).
+
+## Install (from source)
+
+Not yet published to npm — clone and run:
+
+```bash
+git clone https://github.com/Ajayprakashk7/indic-text-audit.git
+cd indic-text-audit
+npm install
+npm run build
+node dist/cli.js --help
+```
+
+Requires Node.js >= 20. No runtime dependencies (TypeScript is a dev
+dependency only).
+
+## Quick start
+
+```bash
+# Audit a corpus (CSV/JSONL text fields, .txt/.md files, or directories)
+node dist/cli.js analyze examples/corpus.csv --fields title,body
+
+# CI gate: exit 1 when findings reach the threshold (default: error)
+node dist/cli.js analyze data/ --fields title,body --fail-on warning
+
+# Reports (JSON + Markdown + HTML, with SHA-256 of every input)
+node dist/cli.js analyze data/ --out reports --name audit
+
+# Search keys for indexing (id,key CSV)
+node dist/cli.js keys data/corpus.csv --fields body --out keys.csv
+
+# Fix into a copy, with a per-change offset map (originals untouched)
+node dist/cli.js fix data/corpus.csv --fields title,body --out fixed/
+
+# Rule catalogue
+node dist/cli.js rules
+```
+
+Exit codes: `0` pass/done, `1` findings at or above `--fail-on`,
+`2` usage or I/O error.
+
+## Sample run (real output)
+
+The bundled fictional corpus (`examples/corpus.csv`: invented Malayalam,
+Hindi and Bengali records with planted encoding duplicates) fails the gate;
+`examples/clean.csv` passes with zero findings.
+
+```markdown
+# indic-text-audit report
+
+- Verdict: **FAIL** (fail-on: error)
+- As of: 2026-12-30
+- Files: 1, records: 17, findings: 14
+- Severity: 9 error, 3 warning, 2 info
+
+## Findings by rule
+
+| Rule | Severity | Fix class | Count |
+|---|---|---|---|
+| ITA002 malayalam-legacy-chillu | error | safe-fix | 1 |
+| ITA003 malayalam-chillu-stray-joiner | error | safe-fix | 1 |
+| ITA005 two-part-vowel-decomposed | error | safe-fix | 2 |
+| ITA006 nukta-precomposed | error | safe-fix | 1 |
+| ITA007 bengali-nukta-precomposed | error | safe-fix | 2 |
+| ITA008 anusvara-nasal-variant | warning | policy-fix | 1 |
+| ITA013 zwsp | warning | safe-fix | 1 |
+| ITA014 bom | error | safe-fix | 1 |
+| ITA016 bidi-control | error | safe-fix | 1 |
+| ITA018 mixed-script-word | warning | report-only | 1 |
+| ITA019 digit-mixing | info | report-only | 1 |
+| ITA020 double-space | info | policy-fix | 1 |
+
+## Files
+
+
+## Duplicate clusters (excerpt)
+
+- **encoding** cluster, key `क़िला पुराना है`, 2 records (2 distinct raw texts): `hi-003`, `hi-004`
+  - First difference: `U+0958` vs `U+0915 U+093C`
+- **encoding** cluster, key `संगीत कथा`, 2 records (2 distinct raw texts): `hi-001`, `hi-002`
+  - First difference: `U+0902` vs `U+0919 U+094D`
+- **encoding** cluster, key `মেয়েটি বই পড়ে`, 3 records (2 distinct raw texts): `bn-001`, `bn-002`, `bn-003`
+  - First difference: `U+09DF U+09C7 U+099F U+09BF U+0020 U+09AC U+0987 U+0020 U+09AA U+09DC` vs `U+09AF U+09BC U+09C7 U+099F U+09BF U+0020 U+09AC U+0987 U+0020 U+09AA U+09A1 U+09BC`
+```
+
+Console summary line:
+
+```
+indic-text-audit: FAIL — 14 findings (9 error, 3 warning, 2 info), 5 duplicate clusters (5 encoding)
+```
+
+Generated artefacts live in `examples/`: `sample-report.json/.md/.html`,
+`keys.csv`, and `fixed/corpus.csv` with `fixed/corpus.csv.offsets.json`.
+Regenerate them with `npm run example`.
+
+## What it checks
+
+| ID | Rule | Severity | Fix class | Scripts |
+|---|---|---|---|---|
+| ITA001 | non-nfc | warning | safe-fix | all |
+| ITA002 | malayalam-legacy-chillu | error | safe-fix | Malayalam |
+| ITA003 | malayalam-chillu-stray-joiner | error | safe-fix | Malayalam |
+| ITA004 | malayalam-legacy-chillu-like | warning | report-only | Malayalam |
+| ITA005 | two-part-vowel-decomposed | error | safe-fix | Malayalam, Tamil, Telugu, Kannada, Devanagari, Bengali, Gujarati, Gurmukhi, Odia |
+| ITA006 | nukta-precomposed | error | safe-fix | Devanagari, Gurmukhi, Odia |
+| ITA007 | bengali-nukta-precomposed | error | safe-fix | Bengali |
+| ITA008 | anusvara-nasal-variant | warning | policy-fix | Devanagari |
+| ITA009 | bengali-phala-joiner | warning | policy-fix | Bengali |
+| ITA010 | stray-zwj | warning | safe-fix | all |
+| ITA011 | zwnj-after-virama | info | report-only | all Indic |
+| ITA012 | stray-zwnj | warning | policy-fix | all |
+| ITA013 | zwsp | warning | safe-fix | all |
+| ITA014 | bom | error | safe-fix | all |
+| ITA015 | soft-hyphen | warning | safe-fix | all |
+| ITA016 | bidi-control | error | safe-fix | all |
+| ITA017 | bidi-mark | info | report-only | all |
+| ITA018 | mixed-script-word | warning | report-only | Indic + Latin, or two Indic scripts |
+| ITA019 | digit-mixing | info | report-only | all Indic |
+| ITA020 | double-space | info | policy-fix | all |
+| ITA021 | punctuation-spacing | info | policy-fix | all |
+| ITA022 | control-character | error | safe-fix | all |
+| ITA023 | malayalam-chillu-no-joiner | info | report-only | Malayalam |
+
+Full codepoint tables and rationale: [docs/rules.md](docs/rules.md).
+Search-key specification: [docs/search-key.md](docs/search-key.md).
+
+Fix classes:
+
+- **safe-fix** — canonical-equivalent rewrites and invisible-junk removal;
+  applied by `fix`. Idempotent: `fix(fix(x)) == fix(x)`, tested.
+- **policy-fix** — applied only with an explicit flag (`--anusvara`,
+  `--strip-stray-zwnj`, `--fix-spacing`).
+- **report-only** — never rewritten (mixed-script words, digit mixing,
+  ZWNJ-after-virama, bidi marks, chillu-like half forms).
+
+## Library API
+
+```ts
+import { auditText, fixText, searchKey, clusterDuplicates } from "indic-text-audit";
+
+auditText(text);        // { findings, countsByRule, countsBySeverity, maxSeverity }
+fixText(text, policy?); // { text, changes: [{ ruleId, originalOffset, newOffset, before, after, ... }] }
+searchKey(text);        // canonical key for indexing/matching
+clusterDuplicates(records); // encoding vs exact duplicate clusters, with codepoint diffs
+```
+
+## Baseline suppressions (with expiry)
+
+Known legacy issues can be suppressed per rule/file/record — but every
+suppression carries an expiry date, after which it stops applying and is
+reported as expired, so baselines cannot silently become permanent:
+
+```json
+{ "suppressions": [
+  { "ruleId": "ITA020", "file": "corpus.csv", "expires": "2027-06-30",
+     "reason": "Legacy CMS export; spacing cleanup scheduled." }
+] }
+```
+
+```bash
+node dist/cli.js analyze data/ --baseline baseline.json --as-of 2026-12-30
+```
+
+## Limitations
+
+- Not a spellchecker, grammar checker, transliterator or OCR tool.
+- Shaping/font rendering issues are out of scope; this audits codepoints.
+- Mixed-script and digit-mixing findings need human judgement.
+- Anusvara conversion is offered for Devanagari only; in Malayalam/Bengali
+  the nasal conjunct is standard orthography and is not flagged.
+- CSV/JSONL field selection is explicit (`--fields`); nested JSON objects
+  are not traversed.
+- Search keys are for matching/indexing only — never display them as text.
+
+## Development
+
+```bash
+npm install
+npm test        # build + node --test (40 tests)
+npm run example # regenerate examples/ reports, keys and fixed copy
+```
+
+Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and
+[ISSUES.md](ISSUES.md) for starter tasks. MIT licensed.

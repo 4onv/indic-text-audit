@@ -1,0 +1,116 @@
+{
+  "file": "examples/corpus.csv",
+  "sha256Before": "b980bebb55583342d4c1ea99624687fc5330a68b8ace8df894325415a9046d54",
+  "changes": [
+    {
+      "recordId": "ml-002",
+      "field": "body",
+      "ruleId": "ITA002",
+      "originalOffset": 2,
+      "newOffset": 2,
+      "before": "ന്‍",
+      "after": "ൻ",
+      "beforeCodepoints": "U+0D28 U+0D4D U+200D",
+      "afterCodepoints": "U+0D7B"
+    },
+    {
+      "recordId": "ml-004",
+      "field": "body",
+      "ruleId": "ITA005",
+      "originalOffset": 5,
+      "newOffset": 5,
+      "before": "ൊ",
+      "after": "ൊ",
+      "beforeCodepoints": "U+0D46 U+0D3E",
+      "afterCodepoints": "U+0D4A"
+    },
+    {
+      "recordId": "ml-005",
+      "field": "body",
+      "ruleId": "ITA003",
+      "originalOffset": 2,
+      "newOffset": 2,
+      "before": "ൻ‍",
+      "after": "ൻ",
+      "beforeCodepoints": "U+0D7B U+200D",
+      "afterCodepoints": "U+0D7B"
+    },
+    {
+      "recordId": "ml-005",
+      "field": "body",
+      "ruleId": "ITA013",
+      "originalOffset": 13,
+      "newOffset": 12,
+      "before": "​",
+      "after": "",
+      "beforeCodepoints": "U+200B",
+      "afterCodepoints": "(empty)"
+    },
+    {
+      "recordId": "hi-003",
+      "field": "body",
+      "ruleId": "ITA006",
+      "originalOffset": 0,
+      "newOffset": 0,
+      "before": "क़",
+      "after": "क़",
+      "beforeCodepoints": "U+0958",
+      "afterCodepoints": "U+0915 U+093C"
+    },
+    {
+      "recordId": "hi-005",
+      "field": "title",
+      "ruleId": "ITA005",
+      "originalOffset": 1,
+      "newOffset": 1,
+      "before": "ेा",
+      "after": "ो",
+      "beforeCodepoints": "U+0947 U+093E",
+      "afterCodepoints": "U+094B"
+    },
+    {
+      "recordId": "bn-001",
+      "field": "body",
+      "ruleId": "ITA007",
+      "originalOffset": 2,
+      "newOffset": 2,
+      "before": "য়",
+      "after": "য়",
+      "beforeCodepoints": "U+09DF",
+      "afterCodepoints": "U+09AF U+09BC"
+    },
+    {
+      "recordId": "bn-001",
+      "field": "body",
+      "ruleId": "ITA007",
+      "originalOffset": 11,
+      "newOffset": 12,
+      "before": "ড়",
+      "after": "ড়",
+      "beforeCodepoints": "U+09DC",
+      "afterCodepoints": "U+09A1 U+09BC"
+    },
+    {
+      "recordId": "bn-003",
+      "field": "title",
+      "ruleId": "ITA016",
+      "originalOffset": 5,
+      "newOffset": 5,
+      "before": "‮",
+      "after": "",
+      "beforeCodepoints": "U+202E",
+      "afterCodepoints": "(empty)"
+    },
+    {
+      "recordId": "bn-003",
+      "field": "title",
+      "ruleId": "ITA014",
+      "originalOffset": 7,
+      "newOffset": 6,
+      "before": "﻿",
+      "after": "",
+      "beforeCodepoints": "U+FEFF",
+      "afterCodepoints": "(empty)"
+    }
+  ]
+}

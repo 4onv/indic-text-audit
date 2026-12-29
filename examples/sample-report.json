@@ -1,0 +1,408 @@
+{
+  "tool": "indic-text-audit",
+  "version": "1.0.0",
+  "generatedFor": "2026-12-30",
+  "verdict": "FAIL",
+  "failOn": "error",
+  "totals": {
+    "files": 1,
+    "records": 17,
+    "findings": 14,
+    "suppressed": 0,
+    "countsByRule": {
+      "ITA002": 1,
+      "ITA005": 2,
+      "ITA003": 1,
+      "ITA020": 1,
+      "ITA013": 1,
+      "ITA018": 1,
+      "ITA019": 1,
+      "ITA008": 1,
+      "ITA006": 1,
+      "ITA007": 2,
+      "ITA016": 1,
+      "ITA014": 1
+    },
+    "countsBySeverity": {
+      "error": 9,
+      "warning": 3,
+      "info": 2
+    }
+  },
+  "files": [
+    {
+      "file": "examples/corpus.csv",
+      "kind": "csv",
+      "sha256": "b980bebb55583342d4c1ea99624687fc5330a68b8ace8df894325415a9046d54",
+      "bytes": 767,
+      "records": 17,
+      "countsByRule": {
+        "ITA002": 1,
+        "ITA005": 2,
+        "ITA003": 1,
+        "ITA020": 1,
+        "ITA013": 1,
+        "ITA018": 1,
+        "ITA019": 1,
+        "ITA008": 1,
+        "ITA006": 1,
+        "ITA007": 2,
+        "ITA016": 1,
+        "ITA014": 1
+      },
+      "countsBySeverity": {
+        "error": 9,
+        "warning": 3,
+        "info": 2
+      },
+      "examples": [
+        {
+          "ruleId": "ITA002",
+          "severity": "error",
+          "fixClass": "safe-fix",
+          "offset": 2,
+          "length": 3,
+          "match": "ന്‍",
+          "codepoints": "U+0D28 U+0D4D U+200D",
+          "excerpt": "അവന്‍ പുസ്തകം വായ…",
+          "message": "Legacy chillu (chillu-n) encoded as consonant + virama + ZWJ; atomic form is U+0D7B.",
+          "recordId": "ml-002",
+          "field": "body",
+          "file": "examples/corpus.csv"
+        },
+        {
+          "ruleId": "ITA005",
+          "severity": "error",
+          "fixClass": "safe-fix",
+          "offset": 5,
+          "length": 2,
+          "match": "ൊ",
+          "codepoints": "U+0D46 U+0D3E",
+          "excerpt": "അവൻ കൊടി കണ്ടു",
+          "message": "Malayalam two-part vowel sign stored decomposed; composed form is U+0D4A (NFC composes this pair).",
+          "recordId": "ml-004",
+          "field": "body",
+          "file": "examples/corpus.csv"
+        },
+        {
+          "ruleId": "ITA003",
+          "severity": "error",
+          "fixClass": "safe-fix",
+          "offset": 2,
+          "length": 2,
+          "match": "ൻ‍",
+          "codepoints": "U+0D7B U+200D",
+          "excerpt": "അവൻ‍ പുസ്തകം​ വ…",
+          "message": "Atomic chillu followed by a stray joiner.",
+          "recordId": "ml-005",
+          "field": "body",
+          "file": "examples/corpus.csv"
+        },
+        {
+          "ruleId": "ITA020",
+          "severity": "info",
+          "fixClass": "policy-fix",
+          "offset": 4,
+          "length": 2,
+          "match": "  ",
+          "codepoints": "U+0020 U+0020",
+          "excerpt": "അവൻ‍ പുസ്തകം​ വായ…",
+          "message": "2 consecutive spaces.",
+          "recordId": "ml-005",
+          "field": "body",
+          "file": "examples/corpus.csv"
+        },
+        {
+          "ruleId": "ITA013",
+          "severity": "warning",
+          "fixClass": "safe-fix",
+          "offset": 13,
+          "length": 1,
+          "match": "​",
+          "codepoints": "U+200B",
+          "excerpt": "…വൻ‍ പുസ്തകം​ വായിച്ചു",
+          "message": "Zero Width Space.",
+          "recordId": "ml-005",
+          "field": "body",
+          "file": "examples/corpus.csv"
+        },
+        {
+          "ruleId": "ITA018",
+          "severity": "warning",
+          "fixClass": "report-only",
+          "offset": 0,
+          "length": 7,
+          "match": "മലaയാളം",
+          "codepoints": "U+0D2E U+0D32 U+0061 U+0D2F U+0D3E U+0D33 U+0D02",
+          "excerpt": "മലaയാളം",
+          "message": "Word mixes scripts: Latin + Malayalam. Possible lookalike character typed in the wrong script.",
+          "recordId": "ml-006",
+          "field": "title",
+          "file": "examples/corpus.csv"
+        },
+        {
+          "ruleId": "ITA019",
+          "severity": "info",
+          "fixClass": "report-only",
+          "offset": 5,
+          "length": 4,
+          "match": "൨026",
+          "codepoints": "U+0D68 U+0030 U+0032 U+0036",
+          "excerpt": "വർഷം ൨026",
+          "message": "Token mixes digit systems: ASCII + Malayalam.",
+          "recordId": "ml-006",
+          "field": "body",
+          "file": "examples/corpus.csv"
+        },
+        {
+          "ruleId": "ITA008",
+          "severity": "warning",
+          "fixClass": "policy-fix",
+          "offset": 1,
+          "length": 2,
+          "match": "ङ्",
+          "codepoints": "U+0919 U+094D",
+          "excerpt": "सङ्गीत कथा",
+          "message": "Devanagari nasal + virama before a homorganic stop; anusvara U+0902 is the alternative spelling (policy choice).",
+          "recordId": "hi-002",
+          "field": "body",
+          "file": "examples/corpus.csv"
+        },
+        {
+          "ruleId": "ITA006",
+          "severity": "error",
+          "fixClass": "safe-fix",
+          "offset": 0,
+          "length": 1,
+          "match": "क़",
+          "codepoints": "U+0958",
+          "excerpt": "क़िला पुराना ह…",
+          "message": "Devanagari precomposed nukta letter; NFC canonical form is U+0915 U+093C.",
+          "recordId": "hi-003",
+          "field": "body",
+          "file": "examples/corpus.csv"
+        },
+        {
+          "ruleId": "ITA005",
+          "severity": "error",
+          "fixClass": "safe-fix",
+          "offset": 1,
+          "length": 2,
+          "match": "ेा",
+          "codepoints": "U+0947 U+093E",
+          "excerpt": "केाना",
+          "message": "Devanagari two-part vowel sign stored decomposed; composed form is U+094B (NFC does not compose this pair).",
+          "recordId": "hi-005",
+          "field": "title",
+          "file": "examples/corpus.csv"
+        },
+        {
+          "ruleId": "ITA007",
+          "severity": "error",
+          "fixClass": "safe-fix",
+          "offset": 2,
+          "length": 1,
+          "match": "য়",
+          "codepoints": "U+09DF",
+          "excerpt": "মেয়েটি বই পড়ে",
+          "message": "Bengali precomposed nukta letter; NFC canonical form is U+09AF U+09BC.",
+          "recordId": "bn-001",
+          "field": "body",
+          "file": "examples/corpus.csv"
+        },
+        {
+          "ruleId": "ITA007",
+          "severity": "error",
+          "fixClass": "safe-fix",
+          "offset": 11,
+          "length": 1,
+          "match": "ড়",
+          "codepoints": "U+09DC",
+          "excerpt": "মেয়েটি বই পড়ে",
+          "message": "Bengali precomposed nukta letter; NFC canonical form is U+09A1 U+09BC.",
+          "recordId": "bn-001",
+          "field": "body",
+          "file": "examples/corpus.csv"
+        },
+        {
+          "ruleId": "ITA016",
+          "severity": "error",
+          "fixClass": "safe-fix",
+          "offset": 5,
+          "length": 1,
+          "match": "‮",
+          "codepoints": "U+202E",
+          "excerpt": "বাংলা‮ বই",
+          "message": "Bidirectional control character.",
+          "recordId": "bn-003",
+          "field": "title",
+          "file": "examples/corpus.csv"
+        },
+        {
+          "ruleId": "ITA014",
+          "severity": "error",
+          "fixClass": "safe-fix",
+          "offset": 7,
+          "length": 1,
+          "match": "﻿",
+          "codepoints": "U+FEFF",
+          "excerpt": "বাংলা‮ বই",
+          "message": "Byte Order Mark / ZWNBSP inside text.",
+          "recordId": "bn-003",
+          "field": "title",
+          "file": "examples/corpus.csv"
+        }
+      ]
+    }
+  ],
+  "clusters": [
+    {
+      "key": "क़िला पुराना है",
+      "kind": "encoding",
+      "members": [
+        {
+          "id": "hi-003",
+          "text": "क़िला पुराना है",
+          "source": "examples/corpus.csv",
+          "field": "body"
+        },
+        {
+          "id": "hi-004",
+          "text": "क़िला पुराना है",
+          "source": "examples/corpus.csv",
+          "field": "body"
+        }
+      ],
+      "distinctRawTexts": 2,
+      "diff": {
+        "offsetA": 0,
+        "offsetB": 0,
+        "aMiddle": "क़",
+        "bMiddle": "क़",
+        "aCodepoints": "U+0958",
+        "bCodepoints": "U+0915 U+093C"
+      }
+    },
+    {
+      "key": "संगीत कथा",
+      "kind": "encoding",
+      "members": [
+        {
+          "id": "hi-001",
+          "text": "संगीत कथा",
+          "source": "examples/corpus.csv",
+          "field": "body"
+        },
+        {
+          "id": "hi-002",
+          "text": "सङ्गीत कथा",
+          "source": "examples/corpus.csv",
+          "field": "body"
+        }
+      ],
+      "distinctRawTexts": 2,
+      "diff": {
+        "offsetA": 1,
+        "offsetB": 1,
+        "aMiddle": "ं",
+        "bMiddle": "ङ्",
+        "aCodepoints": "U+0902",
+        "bCodepoints": "U+0919 U+094D"
+      }
+    },
+    {
+      "key": "মেয়েটি বই পড়ে",
+      "kind": "encoding",
+      "members": [
+        {
+          "id": "bn-001",
+          "text": "মেয়েটি বই পড়ে",
+          "source": "examples/corpus.csv",
+          "field": "body"
+        },
+        {
+          "id": "bn-002",
+          "text": "মেয়েটি বই পড়ে",
+          "source": "examples/corpus.csv",
+          "field": "body"
+        },
+        {
+          "id": "bn-003",
+          "text": "মেয়েটি বই পড়ে",
+          "source": "examples/corpus.csv",
+          "field": "body"
+        }
+      ],
+      "distinctRawTexts": 2,
+      "diff": {
+        "offsetA": 2,
+        "offsetB": 2,
+        "aMiddle": "য়েটি বই পড়",
+        "bMiddle": "য়েটি বই পড়",
+        "aCodepoints": "U+09DF U+09C7 U+099F U+09BF U+0020 U+09AC U+0987 U+0020 U+09AA U+09DC",
+        "bCodepoints": "U+09AF U+09BC U+09C7 U+099F U+09BF U+0020 U+09AC U+0987 U+0020 U+09AA U+09A1 U+09BC"
+      }
+    },
+    {
+      "key": "അവൻ കൊടി കണ്ടു",
+      "kind": "encoding",
+      "members": [
+        {
+          "id": "ml-003",
+          "text": "അവൻ കൊടി കണ്ടു",
+          "source": "examples/corpus.csv",
+          "field": "body"
+        },
+        {
+          "id": "ml-004",
+          "text": "അവൻ കൊടി കണ്ടു",
+          "source": "examples/corpus.csv",
+          "field": "body"
+        }
+      ],
+      "distinctRawTexts": 2,
+      "diff": {
+        "offsetA": 5,
+        "offsetB": 5,
+        "aMiddle": "ൊ",
+        "bMiddle": "ൊ",
+        "aCodepoints": "U+0D4A",
+        "bCodepoints": "U+0D46 U+0D3E"
+      }
+    },
+    {
+      "key": "അവൻ പുസ്തകം വായിച്ചു",
+      "kind": "encoding",
+      "members": [
+        {
+          "id": "ml-001",
+          "text": "അവൻ പുസ്തകം വായിച്ചു",
+          "source": "examples/corpus.csv",
+          "field": "body"
+        },
+        {
+          "id": "ml-002",
+          "text": "അവന്‍ പുസ്തകം വായിച്ചു",
+          "source": "examples/corpus.csv",
+          "field": "body"
+        },
+        {
+          "id": "ml-005",
+          "text": "അവൻ‍  പുസ്തകം​ വായിച്ചു",
+          "source": "examples/corpus.csv",
+          "field": "body"
+        }
+      ],
+      "distinctRawTexts": 3,
+      "diff": {
+        "offsetA": 2,
+        "offsetB": 2,
+        "aMiddle": "ൻ",
+        "bMiddle": "ന്‍",
+        "aCodepoints": "U+0D7B",
+        "bCodepoints": "U+0D28 U+0D4D U+200D"
+      }
+    }
+  ],
+  "expiredBaselineEntries": []
+}

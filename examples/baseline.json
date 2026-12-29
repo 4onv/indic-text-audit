@@ -1,0 +1,16 @@
+{
+  "suppressions": [
+    {
+      "ruleId": "ITA020",
+      "file": "corpus.csv",
+      "expires": "2027-06-30",
+      "reason": "Legacy CMS export; spacing cleanup scheduled."
+    },
+    {
+      "ruleId": "ITA013",
+      "file": "corpus.csv",
+      "expires": "2026-01-01",
+      "reason": "Expired example: no longer suppresses."
+    }
+  ]
+}

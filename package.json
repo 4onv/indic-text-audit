@@ -1,0 +1,64 @@
+{
+  "author": "Ajay Prakash",
+  "bin": {
+    "indic-text-audit": "./dist/cli.js"
+  },
+  "bugs": {
+    "url": "https://github.com/Ajayprakashk7/indic-text-audit/issues"
+  },
+  "description": "Offline audit/QA for Indic text corpora (Malayalam, Devanagari, Bengali, Tamil, Telugu, Kannada, Gujarati, Gurmukhi, Odia): find encoding variants that break search and dedupe, emit canonical search keys, cluster encoding duplicates, and gate CI with offset-preserving fix reports.",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "skills",
+    "examples",
+    "docs",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "homepage": "https://github.com/Ajayprakashk7/indic-text-audit",
+  "keywords": [
+    "indic",
+    "unicode",
+    "malayalam",
+    "devanagari",
+    "bengali",
+    "normalization",
+    "chillu",
+    "nfc",
+    "search",
+    "dedupe",
+    "corpus",
+    "qa",
+    "offline"
+  ],
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "name": "indic-text-audit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ajayprakashk7/indic-text-audit.git"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "example": "npm run build && (node dist/cli.js analyze examples/corpus.csv --fields title,body --out examples --name sample-report --keys-out examples/keys.csv --as-of 2026-12-30; test $? -le 1) && node dist/cli.js fix examples/corpus.csv --fields title,body --out examples/fixed",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test test/*.test.mjs"
+  },
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "version": "1.0.0"
+}

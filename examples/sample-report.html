@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>indic-text-audit report — FAIL</title>
+<style>body{font-family:system-ui,sans-serif;margin:2rem;line-height:1.5}code{background:#f0f0f0;padding:0 .25em}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:.25em .6em}.fail{color:#b00020}.pass{color:#0a6c03}</style>
+</head>
+<body>
+<h1>indic-text-audit report</h1>
+<p>Verdict: <strong class="fail">FAIL</strong> (fail-on: error), as of 2026-12-30<br>
+Files: 1, records: 17, findings: 14<br>
+Severity: 9 error, 3 warning, 2 info</p>
+<h2>Findings by rule</h2>
+<table><tr><th>Rule</th><th>Severity</th><th>Fix class</th><th>Count</th></tr>
+<tr><td>ITA002 malayalam-legacy-chillu</td><td>error</td><td>safe-fix</td><td>1</td></tr>
+<tr><td>ITA003 malayalam-chillu-stray-joiner</td><td>error</td><td>safe-fix</td><td>1</td></tr>
+<tr><td>ITA005 two-part-vowel-decomposed</td><td>error</td><td>safe-fix</td><td>2</td></tr>
+<tr><td>ITA006 nukta-precomposed</td><td>error</td><td>safe-fix</td><td>1</td></tr>
+<tr><td>ITA007 bengali-nukta-precomposed</td><td>error</td><td>safe-fix</td><td>2</td></tr>
+<tr><td>ITA008 anusvara-nasal-variant</td><td>warning</td><td>policy-fix</td><td>1</td></tr>
+<tr><td>ITA013 zwsp</td><td>warning</td><td>safe-fix</td><td>1</td></tr>
+<tr><td>ITA014 bom</td><td>error</td><td>safe-fix</td><td>1</td></tr>
+<tr><td>ITA016 bidi-control</td><td>error</td><td>safe-fix</td><td>1</td></tr>
+<tr><td>ITA018 mixed-script-word</td><td>warning</td><td>report-only</td><td>1</td></tr>
+<tr><td>ITA019 digit-mixing</td><td>info</td><td>report-only</td><td>1</td></tr>
+<tr><td>ITA020 double-space</td><td>info</td><td>policy-fix</td><td>1</td></tr>
+</table>
+<h2>Files</h2>
+<section><h3>examples/corpus.csv</h3>
+<p>SHA-256: <code>b980bebb55583342d4c1ea99624687fc5330a68b8ace8df894325415a9046d54</code> (767 bytes, 17 records)<br>
+Findings: 9 error, 3 warning, 2 info</p>
+<ul><li><strong>ITA002</strong> [error] record <code>ml-002</code> @2: Legacy chillu (chillu-n) encoded as consonant + virama + ZWJ; atomic form is U+0D7B. Match: <code>U+0D28 U+0D4D U+200D</code> in “അവന്‍ പുസ്തകം വായ…”</li>
+<li><strong>ITA005</strong> [error] record <code>ml-004</code> @5: Malayalam two-part vowel sign stored decomposed; composed form is U+0D4A (NFC composes this pair). Match: <code>U+0D46 U+0D3E</code> in “അവൻ കൊടി കണ്ടു”</li>
+<li><strong>ITA003</strong> [error] record <code>ml-005</code> @2: Atomic chillu followed by a stray joiner. Match: <code>U+0D7B U+200D</code> in “അവൻ‍ പുസ്തകം​ വ…”</li>
+<li><strong>ITA020</strong> [info] record <code>ml-005</code> @4: 2 consecutive spaces. Match: <code>U+0020 U+0020</code> in “അവൻ‍ പുസ്തകം​ വായ…”</li>
+<li><strong>ITA013</strong> [warning] record <code>ml-005</code> @13: Zero Width Space. Match: <code>U+200B</code> in “…വൻ‍ പുസ്തകം​ വായിച്ചു”</li>
+<li><strong>ITA018</strong> [warning] record <code>ml-006</code> @0: Word mixes scripts: Latin + Malayalam. Possible lookalike character typed in the wrong script. Match: <code>U+0D2E U+0D32 U+0061 U+0D2F U+0D3E U+0D33 U+0D02</code> in “മലaയാളം”</li>
+<li><strong>ITA019</strong> [info] record <code>ml-006</code> @5: Token mixes digit systems: ASCII + Malayalam. Match: <code>U+0D68 U+0030 U+0032 U+0036</code> in “വർഷം ൨026”</li>
+<li><strong>ITA008</strong> [warning] record <code>hi-002</code> @1: Devanagari nasal + virama before a homorganic stop; anusvara U+0902 is the alternative spelling (policy choice). Match: <code>U+0919 U+094D</code> in “सङ्गीत कथा”</li>
+<li><strong>ITA006</strong> [error] record <code>hi-003</code> @0: Devanagari precomposed nukta letter; NFC canonical form is U+0915 U+093C. Match: <code>U+0958</code> in “क़िला पुराना ह…”</li>
+<li><strong>ITA005</strong> [error] record <code>hi-005</code> @1: Devanagari two-part vowel sign stored decomposed; composed form is U+094B (NFC does not compose this pair). Match: <code>U+0947 U+093E</code> in “केाना”</li>
+<li><strong>ITA007</strong> [error] record <code>bn-001</code> @2: Bengali precomposed nukta letter; NFC canonical form is U+09AF U+09BC. Match: <code>U+09DF</code> in “মেয়েটি বই পড়ে”</li>
+<li><strong>ITA007</strong> [error] record <code>bn-001</code> @11: Bengali precomposed nukta letter; NFC canonical form is U+09A1 U+09BC. Match: <code>U+09DC</code> in “মেয়েটি বই পড়ে”</li>
+<li><strong>ITA016</strong> [error] record <code>bn-003</code> @5: Bidirectional control character. Match: <code>U+202E</code> in “বাংলা‮ বই”</li>
+<li><strong>ITA014</strong> [error] record <code>bn-003</code> @7: Byte Order Mark / ZWNBSP inside text. Match: <code>U+FEFF</code> in “বাংলা‮ বই”</li></ul></section>
+<h2>Duplicate clusters</h2>
+<ul><li><strong>encoding</strong> cluster, key <code>क़िला पुराना है</code>: <code>hi-003</code>, <code>hi-004</code><br>First difference: <code>U+0958</code> vs <code>U+0915 U+093C</code></li>
+<li><strong>encoding</strong> cluster, key <code>संगीत कथा</code>: <code>hi-001</code>, <code>hi-002</code><br>First difference: <code>U+0902</code> vs <code>U+0919 U+094D</code></li>
+<li><strong>encoding</strong> cluster, key <code>মেয়েটি বই পড়ে</code>: <code>bn-001</code>, <code>bn-002</code>, <code>bn-003</code><br>First difference: <code>U+09DF U+09C7 U+099F U+09BF U+0020 U+09AC U+0987 U+0020 U+09AA U+09DC</code> vs <code>U+09AF U+09BC U+09C7 U+099F U+09BF U+0020 U+09AC U+0987 U+0020 U+09AA U+09A1 U+09BC</code></li>
+<li><strong>encoding</strong> cluster, key <code>അവൻ കൊടി കണ്ടു</code>: <code>ml-003</code>, <code>ml-004</code><br>First difference: <code>U+0D4A</code> vs <code>U+0D46 U+0D3E</code></li>
+<li><strong>encoding</strong> cluster, key <code>അവൻ പുസ്തകം വായിച്ചു</code>: <code>ml-001</code>, <code>ml-002</code>, <code>ml-005</code><br>First difference: <code>U+0D7B</code> vs <code>U+0D28 U+0D4D U+200D</code></li></ul>
+</body>
+</html>
