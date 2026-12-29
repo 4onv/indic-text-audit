@@ -1,0 +1,160 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseCsv, serializeCsv, parseJsonl } from "../dist/index.js";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const cli = join(root, "dist", "cli.js");
+const run = (args, opts = {}) =>
+  spawnSync(process.execPath, [cli, ...args], { encoding: "utf8", cwd: root, ...opts });
+
+const AVAN_LEGACY = "\u0D05\u0D35\u0D28\u0D4D\u200D";
+const AVAN_ATOMIC = "\u0D05\u0D35\u0D7B";
+
+test("CSV parsing handles quoted commas, quotes and embedded newlines", () => {
+  const { headers, rows } = parseCsv('id,title,body\n1,"a, b","say ""hi""\nthere"\n2,x,y\n');
+  assert.deepEqual(headers, ["id", "title", "body"]);
+  assert.equal(rows[0].title, "a, b");
+  assert.equal(rows[0].body, 'say "hi"\nthere');
+  const roundTrip = parseCsv(serializeCsv(headers, rows));
+  assert.deepEqual(roundTrip.rows, rows);
+});
+
+test("JSONL parsing rejects malformed lines with line numbers", () => {
+  assert.equal(parseJsonl('{"id":"1","body":"x"}\n\n{"id":"2","body":"y"}\n').length, 2);
+  assert.throws(() => parseJsonl('{"id":"1"}\nnot json\n'), /line 2/);
+});
+
+test("CLI analyze: sample corpus FAILs (exit 1), clean corpus PASSes (exit 0)", () => {
+  const dirty = run(["analyze", "examples/corpus.csv", "--fields", "title,body", "--as-of", "2026-12-30"]);
+  assert.equal(dirty.status, 1);
+  assert.match(dirty.stdout, /Verdict: \*\*FAIL\*\*/);
+  assert.match(dirty.stdout, /ITA002/);
+  assert.match(dirty.stdout, /encoding.*cluster/);
+  const clean = run(["analyze", "examples/clean.csv", "--fields", "title,body", "--as-of", "2026-12-30"]);
+  assert.equal(clean.status, 0);
+  assert.match(clean.stdout, /Verdict: \*\*PASS\*\*/);
+});
+
+test("CLI --fail-on thresholds and never", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ita-"));
+  const file = join(dir, "warn.txt");
+  writeFileSync(file, "a\u200Bb"); // ZWSP = warning only
+  assert.equal(run(["analyze", file]).status, 0, "warning below default error gate");
+  assert.equal(run(["analyze", file, "--fail-on", "warning"]).status, 1);
+  assert.equal(run(["analyze", file, "--fail-on", "never"]).status, 0);
+  assert.equal(run(["analyze", file, "--fail-on", "bogus"]).status, 2);
+});
+
+test("CLI usage errors exit 2", () => {
+  assert.equal(run(["analyze"]).status, 2);
+  assert.equal(run(["analyze", "does-not-exist.csv"]).status, 2);
+  assert.equal(run(["fix", "examples/corpus.csv"]).status, 2, "fix without --out/--in-place refused");
+});
+
+test("CLI reports: JSON/MD/HTML written with SHA-256 and escaped HTML", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ita-"));
+  const input = join(dir, "in.csv");
+  writeFileSync(input, `id,body\nx1,"<script>${AVAN_LEGACY}</script>"\n`);
+  const out = join(dir, "reports");
+  const result = run(["analyze", input, "--out", out, "--name", "r", "--as-of", "2026-12-30", "--fail-on", "never"]);
+  assert.equal(result.status, 0);
+  const json = JSON.parse(readFileSync(join(out, "r.json"), "utf8"));
+  assert.match(json.files[0].sha256, /^[0-9a-f]{64}$/);
+  assert.equal(json.totals.countsByRule.ITA002, 1);
+  assert.match(readFileSync(join(out, "r.md"), "utf8"), /SHA-256/);
+  const html = readFileSync(join(out, "r.html"), "utf8");
+  assert.ok(!html.includes("<script>"), "HTML must escape record text");
+  assert.match(html, /&lt;script&gt;/);
+});
+
+test("baseline suppression applies until expiry, then stops", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ita-"));
+  const input = join(dir, "in.txt");
+  writeFileSync(input, AVAN_LEGACY);
+  const baseline = join(dir, "baseline.json");
+  writeFileSync(baseline, JSON.stringify({
+    suppressions: [{ ruleId: "ITA002", expires: "2027-01-31", reason: "legacy import" }],
+  }));
+  const before = run(["analyze", input, "--baseline", baseline, "--as-of", "2026-12-30", "--format", "json"]);
+  assert.equal(before.status, 0, "suppressed error passes the gate");
+  assert.equal(JSON.parse(before.stdout).totals.suppressed, 1);
+  const after = run(["analyze", input, "--baseline", baseline, "--as-of", "2027-03-01", "--format", "json"]);
+  assert.equal(after.status, 1, "expired suppression no longer applies");
+  const report = JSON.parse(after.stdout);
+  assert.equal(report.totals.suppressed, 0);
+  assert.equal(report.expiredBaselineEntries.length, 1);
+});
+
+test("CLI fix writes corrected copy + offset map, original untouched", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ita-"));
+  const input = join(dir, "corpus.csv");
+  const original = `id,body\nml-1,${AVAN_LEGACY}\n`;
+  writeFileSync(input, original);
+  const out = join(dir, "fixed");
+  const result = run(["fix", input, "--out", out]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(readFileSync(input, "utf8"), original, "original must not change");
+  const fixed = readFileSync(join(out, "corpus.csv"), "utf8");
+  assert.ok(fixed.includes(AVAN_ATOMIC));
+  assert.ok(!fixed.includes("\u200D"));
+  const map = JSON.parse(readFileSync(join(out, "corpus.csv.offsets.json"), "utf8"));
+  assert.equal(map.changes.length, 1);
+  assert.equal(map.changes[0].ruleId, "ITA002");
+  assert.equal(map.changes[0].recordId, "ml-1");
+  assert.equal(map.changes[0].beforeCodepoints, "U+0D28 U+0D4D U+200D");
+  assert.match(map.sha256Before, /^[0-9a-f]{64}$/);
+  // Re-running fix on the fixed output is a no-op (idempotent at CLI level).
+  const out2 = join(dir, "fixed2");
+  run(["fix", join(out, "corpus.csv"), "--out", out2]);
+  const map2 = JSON.parse(readFileSync(join(out2, "corpus.csv.offsets.json"), "utf8"));
+  assert.equal(map2.changes.length, 0);
+});
+
+test("CLI fix --in-place rewrites the file when explicitly asked", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ita-"));
+  const input = join(dir, "note.txt");
+  writeFileSync(input, AVAN_LEGACY + "\n");
+  const result = run(["fix", input, "--in-place"]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(readFileSync(input, "utf8"), AVAN_ATOMIC + "\n");
+  assert.ok(existsSync(`${input}.offsets.json`));
+});
+
+test("CLI keys exports id,key CSV with colliding chillu variants", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ita-"));
+  const input = join(dir, "in.jsonl");
+  writeFileSync(input, [
+    JSON.stringify({ id: "a", body: AVAN_ATOMIC }),
+    JSON.stringify({ id: "b", body: AVAN_LEGACY }),
+  ].join("\n") + "\n");
+  const out = join(dir, "keys.csv");
+  const result = run(["keys", input, "--fields", "body", "--out", out]);
+  assert.equal(result.status, 0, result.stderr);
+  const { rows } = parseCsv(readFileSync(out, "utf8"));
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].key, rows[1].key);
+  assert.equal(rows[0].key, AVAN_ATOMIC);
+});
+
+test("CLI rules and --version", () => {
+  const rules = run(["rules"]);
+  assert.equal(rules.status, 0);
+  assert.match(rules.stdout, /ITA002\s+malayalam-legacy-chillu/);
+  assert.equal(execFileSync(process.execPath, [cli, "--version"], { encoding: "utf8" }).trim(), "1.0.0");
+});
+
+test("directory input is walked recursively and deterministically", () => {
+  const dir = mkdtempSync(join(tmpdir(), "ita-"));
+  writeFileSync(join(dir, "a.txt"), "clean");
+  writeFileSync(join(dir, "b.csv"), `id,body\n1,${AVAN_LEGACY}\n`);
+  writeFileSync(join(dir, "ignore.bin"), AVAN_LEGACY);
+  const result = run(["analyze", dir, "--format", "json", "--as-of", "2026-12-30"]);
+  const report = JSON.parse(result.stdout);
+  assert.equal(report.totals.files, 2);
+  assert.equal(result.status, 1);
+});
